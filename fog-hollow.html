@@ -121,6 +121,7 @@ groundM.color=new THREE.Color(0x5a6655);window.__photo('https://dl.polyhaven.org
 window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg',1,2,barkM);
 window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg',3,1,brickM);
 window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg',1,1,rustM);
+leafM.color=new THREE.Color(0x2a4a30);window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leaves_forest_ground/leaves_forest_ground_diff_1k.jpg',3,3,leafM);
 
 // ---------- world ----------
 const boxes=[];
@@ -217,7 +218,7 @@ const TOTEMS=[[-38,6],[16,-26],[42,-8],[-14,38]].map(q=>{const g=new THREE.Group
 let medkits=0;
 // killer
 const K={x:30,z:30,yaw:0,state:'patrol',t:0,tx:0,tz:0,sees:false,sightT:0,lost:0,sideT:0,side:1,pulse:0,wp:0,mesh:new THREE.Group()};
-{const coat=M({color:0x241a16,roughness:.92}),cloth=M({color:0x17181c,roughness:.95}),
+{const coat=M({color:0x14100e,roughness:.95}),cloth=M({color:0x101114,roughness:.95}),
  skin=M({color:0x9a7a62,roughness:.65}),maskM=M({color:0xcac0aa,roughness:.45}),
  bootM=M({color:0x100d0b,roughness:.6}),bladeM=M({color:0xb8bcc2,roughness:.25,metalness:.9});
  const add=(geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;m.castShadow=true;K.mesh.add(m);return m;};
@@ -244,21 +245,21 @@ const K={x:30,z:30,yaw:0,state:'patrol',t:0,tx:0,tz:0,sees:false,sightT:0,lost:0
   K.arms.push(sh);}
  // machete in right hand
  const grip=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.2,8),bootM);grip.position.set(0,-.97,.16);grip.rotation.x=1.1;K.arms[1].add(grip);
- const blade=new THREE.Mesh(new THREE.BoxGeometry(.012,.72,.11),bladeM);blade.position.set(0,-1.28,.42);blade.rotation.x=.5;blade.castShadow=true;K.arms[1].add(blade);
+ const blade=new THREE.Mesh(new THREE.BoxGeometry(.02,.95,.17),bladeM);blade.position.set(0,-1.38,.48);blade.rotation.x=.5;blade.castShadow=true;K.arms[1].add(blade);
  const tip=new THREE.Mesh(new THREE.ConeGeometry(.055,.18,4),bladeM);tip.position.set(0,-1.58,.60);tip.rotation.x=2.05;tip.scale.x=.15;K.arms[1].add(tip);
  // neck, head, hair, mask with eye/mouth detail
  add(new THREE.CylinderGeometry(.11,.13,.22,10),skin,0,2.02,0);
  add(new THREE.SphereGeometry(.245,18,14),skin,0,2.26,0).scale.set(.92,1.08,.98);
  const hair=add(new THREE.SphereGeometry(.26,16,12),M({color:0x191310,roughness:1}),0,2.33,-.05);hair.scale.set(.98,.95,1);
- for(let i=0;i<7;i++){const st=add(new THREE.CylinderGeometry(.018,.008,.5,5),M({color:0x191310,roughness:1}),-.18+i*.06,2.05,-.16-Math.abs(i-3)*.015);st.rotation.z=(i-3)*.07;}
+ for(let i=0;i<11;i++){const a=-1.2+i*.24;const st=add(new THREE.CylinderGeometry(.022,.01,.62,5),M({color:0x120e0b,roughness:1}),Math.sin(a)*.23,2.02,Math.cos(a)*.10-.12);st.rotation.z=-Math.sin(a)*.25;}
  const mask=add(new THREE.SphereGeometry(.235,18,14),maskM,0,2.26,.075);mask.scale.set(.88,1.12,.72);
  const holeM=new THREE.MeshBasicMaterial({color:0x050505});
  for(const ex of[-.082,.082]){const h=new THREE.Mesh(new THREE.SphereGeometry(.042,10,8),holeM);h.position.set(ex,2.32,.235);h.scale.z=.4;K.mesh.add(h);
   const eye=new THREE.Mesh(new THREE.SphereGeometry(.017,8,8),new THREE.MeshBasicMaterial({color:0xff2211}));eye.position.set(ex,2.32,.262);K.mesh.add(eye);}
  for(let i=0;i<5;i++){const slit=new THREE.Mesh(new THREE.BoxGeometry(.014,.09,.01),holeM);slit.position.set(-.06+i*.03,2.08,.238);K.mesh.add(slit);}
  add(new THREE.ConeGeometry(.035,.11,8),maskM,0,2.2,.26,1.35);
- const lt=new THREE.PointLight(0xff1111,1.8,16,2);lt.position.y=1.7;K.mesh.add(lt);
- const disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:.28,depthWrite:false}));
+ const lt=new THREE.PointLight(0xff1111,.85,13,2);lt.position.y=1.7;K.mesh.add(lt);
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:.16,depthWrite:false}));
  disc.rotation.x=-Math.PI/2;disc.position.y=.04;K.mesh.add(disc);
  K.arm=K.arms[1];K.mesh.scale.set(1.18,1.18,1.18);scene.add(K.mesh);}
 // realistic animated character models (three.js sample models, loaded live)
