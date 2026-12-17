@@ -51,6 +51,8 @@ button:hover{background:#722}
 <canvas id="map" width="120" height="120"></canvas><canvas id="sc" width="160" height="160"></canvas>
 <div id="touch"><div class="tbtn" id="joy"><div id="joyKnob"></div></div><div class="tbtn" id="btnE">E</div><div class="tbtn" id="btnSp">SPACE</div><div class="tbtn" id="btnRun">RUN</div><div class="tbtn" id="btnQ">PALLET</div></div>
 <div id="screen"></div>
+<div id="loadmsg" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#cdb;background:#05070a;font-family:Georgia,serif;z-index:5">Loading Fog Hollow…</div>
+<script>window.onerror=function(m){var e=document.getElementById('loadmsg');if(e)e.textContent='Error: '+m;};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -433,7 +435,7 @@ if('ontouchstart' in window){$('touch').style.display='block';
    if(t.identifier===jid){jid=null;knob.style.left='35px';knob.style.top='35px';keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=false;}
    if(t.identifier===lid)lid=null;}});
 }
-intro();requestAnimationFrame(loop);
+document.getElementById('loadmsg').style.display='none';intro();requestAnimationFrame(loop);
 })();
 </script>
 </body>
