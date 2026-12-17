@@ -268,8 +268,10 @@ try{const loader=new THREE.GLTFLoader();
   const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);window.__playerMixer=mixer;
   // Michelle only ships a dance clip; retarget Xbot's idle/walk/run (same Mixamo skeleton)
   new THREE.GLTFLoader().load('https://threejs.org/examples/models/gltf/Xbot.glb',x=>{
-   for(const name of['idle','walk','run']){const clip=THREE.AnimationClip.findByName(x.animations,name);
-    if(clip)window.__playerActions[name]=mixer.clipAction(clip);}
+   for(const name of['idle','walk','run']){const src=THREE.AnimationClip.findByName(x.animations,name);
+    if(src){const clip=src.clone();
+     clip.tracks=clip.tracks.filter(t=>t.name.indexOf('.position')<0);
+     window.__playerActions[name]=mixer.clipAction(clip);}}
    if(window.__playerActions.idle){window.__playerActions.idle.play();window.__playerAction='idle';}
   },undefined,()=>{});
  },undefined,()=>{});
