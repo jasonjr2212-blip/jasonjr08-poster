@@ -509,14 +509,11 @@ function update(dt,T){
 function applyCam(){
  const te=P.state==='down'?.5:P.state==='carried'?.9:P.state==='hooked'?2.1:(P.crouch?1.05:1.65);
  P.eye+=(te-P.eye)*.15;
- let back=3.4;const side=.7;
- for(let t=1;t>.15;t-=.1){const cx=P.x+Math.sin(P.yaw)*back*t+Math.cos(P.yaw)*side*t,
-   cz=P.z+Math.cos(P.yaw)*back*t-Math.sin(P.yaw)*side*t;
-  let hit=false;for(const b of boxes){if(b.off)continue;
-   if(cx>b.x0-.25&&cx<b.x1+.25&&cz>b.z0-.25&&cz<b.z1+.25){hit=true;break;}}
-  if(!hit){back*=t;break;}back=3.4*.15;}
- cam.position.set(P.x+Math.sin(P.yaw)*back+Math.cos(P.yaw)*side*(back/3.4),P.eye+.55,P.z+Math.cos(P.yaw)*back-Math.sin(P.yaw)*side*(back/3.4));
- cam.rotation.set(P.pitch-.08,P.yaw,0);
+ const back=4.2,side=.85;
+ const cx=P.x+Math.sin(P.yaw)*back+Math.cos(P.yaw)*side;
+ const cz=P.z+Math.cos(P.yaw)*back-Math.sin(P.yaw)*side;
+ cam.position.set(cx,P.eye+1.15+P.pitch*1.6,cz);
+ cam.lookAt(P.x-Math.sin(P.yaw)*2.2,P.eye+.25,P.z-Math.cos(P.yaw)*2.2);
  if(window.__playerModel){window.__playerModel.position.set(P.x,0,P.z);
   window.__playerModel.rotation.y=P.yaw;
   window.__playerModel.visible=P.state!=='carried';window.__playerModel.scale.y=P.crouch?.72:1;}
