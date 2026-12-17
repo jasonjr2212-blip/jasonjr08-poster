@@ -480,7 +480,7 @@ function applyCam(){
  cam.position.set(P.x+Math.sin(P.yaw)*back+Math.cos(P.yaw)*side,P.eye+.55,P.z+Math.cos(P.yaw)*back-Math.sin(P.yaw)*side);
  cam.rotation.set(P.pitch-.08,P.yaw,0);
  if(window.__playerModel){window.__playerModel.position.set(P.x,0,P.z);
-  window.__playerModel.rotation.y=P.yaw+Math.PI;
+  window.__playerModel.rotation.y=P.yaw;
   window.__playerModel.visible=P.state!=='carried';window.__playerModel.scale.y=P.crouch?.72:1;}
  sky.position.set(P.x,0,P.z);if(window.__flies){window.__flies.rotation.y+=.0002;window.__flies.position.y=Math.sin(performance.now()*.0007)*.25;}moon.position.set(P.x+30,55,P.z+20);moon.target.position.set(P.x,0,P.z);}
 
