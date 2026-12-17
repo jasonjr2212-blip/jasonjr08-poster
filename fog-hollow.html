@@ -52,7 +52,7 @@ button:hover{background:#722}
 <div id="touch"><div class="tbtn" id="joy"><div id="joyKnob"></div></div><div class="tbtn" id="btnE">E</div><div class="tbtn" id="btnSp">SPACE</div><div class="tbtn" id="btnRun">RUN</div><div class="tbtn" id="btnQ">PALLET</div></div>
 <div id="screen"></div>
 <div id="loadmsg" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#cdb;background:#05070a;font-family:Georgia,serif;z-index:5">Loading Fog Hollow…</div>
-<script>window.onerror=function(m){var e=document.getElementById('loadmsg');if(e)e.textContent='Error: '+m;};</script>
+<script>window.onerror=function(m){var e=document.getElementById('loadmsg');if(e){e.style.display='flex';e.textContent='Error: '+m;}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -408,7 +408,7 @@ function applyCam(){
  const te=P.state==='down'?.5:P.state==='carried'?.9:P.state==='hooked'?2.1:(P.crouch?1.05:1.65);
  P.eye+=(te-P.eye)*.15;
  cam.position.set(P.x,P.eye+Math.sin(P.bob)*.035,P.z);cam.rotation.set(P.pitch,P.yaw,0);
- sky.position.set(P.x,0,P.z);if(window.__flies){window.__flies.rotation.y+=dt*.012;window.__flies.position.y=Math.sin(T*.7)*.25;}moon.position.set(P.x+30,55,P.z+20);moon.target.position.set(P.x,0,P.z);}
+ sky.position.set(P.x,0,P.z);if(window.__flies){window.__flies.rotation.y+=.0002;window.__flies.position.y=Math.sin(performance.now()*.0007)*.25;}moon.position.set(P.x+30,55,P.z+20);moon.target.position.set(P.x,0,P.z);}
 
 let last=performance.now(),T=0;
 function loop(now){requestAnimationFrame(loop);
