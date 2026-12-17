@@ -136,10 +136,7 @@ function collide(p,r){
  p.x=Math.max(-57.5,Math.min(57.5,p.x));p.z=Math.max(-57.5,Math.min(57.5,p.z));
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(130,130),groundM);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-{const gm=M({color:0x1c2a1a,roughness:1});
- const litter=new THREE.InstancedMesh(new THREE.CircleGeometry(.5,7),gm,500);const d=new THREE.Object3D();
- for(let i=0;i<500;i++){d.position.set((rnd()-.5)*114,.02+rnd()*.02,(rnd()-.5)*114);d.rotation.set(-Math.PI/2,0,rnd()*6.28);const sc=.6+rnd()*1.8;d.scale.set(sc,sc,sc);d.updateMatrix();litter.setMatrixAt(i,d.matrix);}
- litter.receiveShadow=true;scene.add(litter);
+{
  const rockM=M({color:0x5a5e63,roughness:.95,flatShading:true});
  for(let i=0;i<60;i++){const r=mk(new THREE.DodecahedronGeometry(.25+rnd()*.7,0),rockM,(rnd()-.5)*112,.15,(rnd()-.5)*112);r.rotation.set(rnd()*3,rnd()*3,rnd()*3);r.scale.y=.6;}}
 
@@ -306,20 +303,6 @@ function heart(dt){const d=Math.hypot(P.x-K.x,P.z-K.z),R=34;
   if(hbT<=0){hbT=1.15-.8*k;K.pulse=1;if(AC){const t=AC.currentTime,v=.2+.6*k;beat(t,v);beat(t+.2,v*.7);}}}
  K.pulse=Math.max(0,K.pulse-dt*2.5);}
 
-// survivor first-person arms
-{const skin=M({color:0x8a6248,roughness:.75}),sleeve=M({color:0x2e3a2c,roughness:.95});
- window.__arms=new THREE.Group();
- for(const sx of[-1,1]){const arm=new THREE.Group();arm.position.set(.40*sx,-.46,-.5);arm.rotation.set(.65,-.18*sx,.38*sx);
-  const sl=new THREE.Mesh(new THREE.CylinderGeometry(.058,.085,.55,12),sleeve);sl.rotation.x=1.2;sl.position.z=.14;arm.add(sl);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.062,12,10),skin);hand.scale.set(.82,1.05,.95);hand.position.set(0,-.05,-.15);arm.add(hand);
-  for(let f=0;f<4;f++){const fg=new THREE.Mesh(new THREE.CylinderGeometry(.013,.011,.1,6),skin);
-   fg.position.set(-.04+f*.027,-.045,-.24);fg.rotation.x=1.25;arm.add(fg);}
-  window.__arms.add(arm);}
- const fl=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.17,12),M({color:0x22262b,roughness:.4,metalness:.6}));
- fl.rotation.x=Math.PI/2;fl.position.set(.40,-.42,-.66);window.__arms.add(fl);
- const lens=new THREE.Mesh(new THREE.CircleGeometry(.034,14),new THREE.MeshBasicMaterial({color:0xfff2cc}));
- lens.position.set(.40,-.42,-.75);lens.rotation.y=Math.PI;window.__arms.add(lens);
- cam.add(window.__arms);}
 // ---------- player ----------
 const P={x:-42,z:42,yaw:-Math.PI/4,pitch:0,hp:2,stam:100,exh:false,regenT:0,crouch:false,eye:1.65,state:'ok',boost:0,bob:0,dmg:0,meter:0,hooks:0,hook:null,rep:false};
 const SC={on:false,a:0,zs:0,w:.55,sp:3.4,next:4,gen:null};
@@ -493,7 +476,7 @@ function update(dt,T){
 function applyCam(){
  const te=P.state==='down'?.5:P.state==='carried'?.9:P.state==='hooked'?2.1:(P.crouch?1.05:1.65);
  P.eye+=(te-P.eye)*.15;
- cam.position.set(P.x,P.eye+Math.sin(P.bob)*.035,P.z);if(window.__arms){window.__arms.position.y=Math.sin(P.bob*2)*.012;window.__arms.rotation.z=Math.sin(P.bob)*.01;}cam.rotation.set(P.pitch,P.yaw,0);
+ cam.position.set(P.x,P.eye+Math.sin(P.bob)*.035,P.z);cam.rotation.set(P.pitch,P.yaw,0);
  sky.position.set(P.x,0,P.z);if(window.__flies){window.__flies.rotation.y+=.0002;window.__flies.position.y=Math.sin(performance.now()*.0007)*.25;}moon.position.set(P.x+30,55,P.z+20);moon.target.position.set(P.x,0,P.z);}
 
 let last=performance.now(),T=0;
