@@ -260,22 +260,16 @@ const K={x:30,z:30,yaw:0,state:'patrol',t:0,tx:0,tz:0,sees:false,sightT:0,lost:0
  disc.rotation.x=-Math.PI/2;disc.position.y=.04;K.mesh.add(disc);
  K.arm=K.arms[1];K.mesh.scale.set(1.18,1.18,1.18);scene.add(K.mesh);}
 // realistic animated character models (three.js sample models, loaded live)
-window.__mixers=[];
+window.__mixers=[];window.__playerModel=null;window.__playerActions={};window.__playerAction=null;
 try{const loader=new THREE.GLTFLoader();
- // 3 survivor bots with realistic model
- window.__bots=[];
- const botSpots=[[-34,-26],[30,-30],[36,26]];
- botSpots.forEach((spot,i)=>{
-  loader.load('https://threejs.org/examples/models/gltf/Michelle.glb',g=>{
-   const model=g.scene;model.position.set(spot[0],0,spot[1]);model.rotation.y=rnd()*6.28;
-   model.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-   scene.add(model);
-   const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);
-   const clip=THREE.AnimationClip.findByName(g.animations,'idle')||g.animations[0];
-   if(clip)mixer.clipAction(clip).play();
-   window.__bots.push({model,x:spot[0],z:spot[1],t:rnd()*8});
-  },undefined,()=>{});
- });
+ loader.load('https://threejs.org/examples/models/gltf/Michelle.glb',g=>{
+  const model=g.scene;model.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  scene.add(model);window.__playerModel=model;
+  const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);window.__playerMixer=mixer;
+  for(const name of['idle','walk','run']){const clip=THREE.AnimationClip.findByName(g.animations,name);
+   if(clip)window.__playerActions[name]=mixer.clipAction(clip);}
+  if(window.__playerActions.idle){window.__playerActions.idle.play();window.__playerAction='idle';}
+ },undefined,()=>{});
 }catch(e){}
 // photo-real ground/bark textures (ambientCG via CDN mirror fallback keeps procedural)
 const WP=GENS.concat(HOOKS,[[0,-30],[0,30],[-40,0],[40,0]]);
@@ -432,7 +426,13 @@ function update(dt,T){
   P.crouch=!!(keys.KeyC||keys.ControlLeft);
   const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0),mv=rep?0:(f||s);
   const spr=mv&&(keys.ShiftLeft||keys.ShiftRight)&&!P.crouch&&!P.exh&&P.stam>0;
-  let sp=P.crouch?1.8:(spr?6.2:3.7);if(P.boost>0){P.boost-=dt;sp*=1.3;}
+  let sp=P.crouch?1.8:(spr?6.2:3.7);
+ {const want=!mv?'idle':(spr?'run':'walk');
+  if(window.__playerActions[want]&&window.__playerAction!==want){
+   const prev=window.__playerActions[window.__playerAction];
+   window.__playerActions[want].reset().fadeIn(.18).play();
+   if(prev)prev.fadeOut(.18);
+   window.__playerAction=want;}}if(P.boost>0){P.boost-=dt;sp*=1.3;}
   if(spr){P.stam-=22*dt;P.regenT=1;if(P.stam<=0){P.stam=0;P.exh=true;}}else{P.regenT-=dt;if(P.regenT<=0)P.stam=Math.min(100,P.stam+16*dt);}
   if(P.exh&&P.stam>20)P.exh=false;
   if(mv){const l=Math.hypot(f,s),sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
@@ -476,7 +476,12 @@ function update(dt,T){
 function applyCam(){
  const te=P.state==='down'?.5:P.state==='carried'?.9:P.state==='hooked'?2.1:(P.crouch?1.05:1.65);
  P.eye+=(te-P.eye)*.15;
- cam.position.set(P.x,P.eye+Math.sin(P.bob)*.035,P.z);cam.rotation.set(P.pitch,P.yaw,0);
+ const back=3.4,side=.7;
+ cam.position.set(P.x+Math.sin(P.yaw)*back+Math.cos(P.yaw)*side,P.eye+.55,P.z+Math.cos(P.yaw)*back-Math.sin(P.yaw)*side);
+ cam.rotation.set(P.pitch-.08,P.yaw,0);
+ if(window.__playerModel){window.__playerModel.position.set(P.x,0,P.z);
+  window.__playerModel.rotation.y=P.yaw+Math.PI;
+  window.__playerModel.visible=P.state!=='carried';window.__playerModel.scale.y=P.crouch?.72:1;}
  sky.position.set(P.x,0,P.z);if(window.__flies){window.__flies.rotation.y+=.0002;window.__flies.position.y=Math.sin(performance.now()*.0007)*.25;}moon.position.set(P.x+30,55,P.z+20);moon.target.position.set(P.x,0,P.z);}
 
 let last=performance.now(),T=0;
@@ -484,10 +489,6 @@ function loop(now){requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='play'){T+=dt;update(dt,T);}
  if(window.__mixers)for(const m of window.__mixers)m.update(dt);
- if(window.__bots&&state==='play')for(const b of window.__bots){b.t-=dt;
-  if(b.t<=0){b.t=6+Math.random()*8;b.tx=b.x+(Math.random()-.5)*16;b.tz=b.z+(Math.random()-.5)*16;}
-  if(b.tx!==undefined){const dx=b.tx-b.model.position.x,dz=b.tz-b.model.position.z,d=Math.hypot(dx,dz);
-   if(d>.4){b.model.position.x+=dx/d*dt*1.6;b.model.position.z+=dz/d*dt*1.6;b.model.rotation.y=Math.atan2(dx,dz);}}}
  applyCam();renderer.render(scene,cam);}
 reset();
 // touch controls
