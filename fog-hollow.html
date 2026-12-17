@@ -147,17 +147,17 @@ mk(new THREE.BoxGeometry(14,0.12,12),barkM,4,0.06,0,false);
 mk(new THREE.BoxGeometry(14.4,0.25,0.3),barkM,4,3.5,-2);mk(new THREE.BoxGeometry(14.4,0.25,0.3),barkM,4,3.5,2.5);
 wall(9.5,-3,1.2,1.2,1.2,barkM);wall(-1.5,4.5,1,1,1,barkM);
 {const roofM=M({color:0x2b2320,roughness:.95}),trimM=M({color:0x8a7a66,roughness:.85}),
- winM=new THREE.MeshBasicMaterial({color:0xffb84d}),darkWin=M({color:0x0c1218,roughness:.3,metalness:.4});
+ winM=new THREE.MeshBasicMaterial({color:0xffc266}),darkWin=M({color:0x0c1218,roughness:.3,metalness:.4});
  const roofL=mk(new THREE.BoxGeometry(15.4,.16,7.6),roofM,4,5.05,-3.05);roofL.rotation.x=.52;
  const roofR=mk(new THREE.BoxGeometry(15.4,.16,7.6),roofM,4,5.05,3.05);roofR.rotation.x=-.52;
  mk(new THREE.BoxGeometry(15.5,.3,.4),trimM,4,6.72,0);
  mk(new THREE.BoxGeometry(1,2.6,1),brickM,9,6.2,-2);
  for(const wx of[-1,2,8]){mk(new THREE.BoxGeometry(1.15,1.45,.1),trimM,wx,1.9,-6.22,false);
-  mk(new THREE.BoxGeometry(.95,1.25,.12),wx===2?winM:darkWin,wx,1.9,-6.24,false);
+  mk(new THREE.BoxGeometry(.95,1.25,.12),winM,wx,1.9,-6.30,false);
   mk(new THREE.BoxGeometry(.07,1.25,.14),trimM,wx,1.9,-6.26,false);}
  for(const wx of[0,8.5]){mk(new THREE.BoxGeometry(1.15,1.45,.1),trimM,wx,1.9,6.22,false);
-  mk(new THREE.BoxGeometry(.95,1.25,.12),wx===0?darkWin:winM,wx,1.9,6.24,false);}
- mk(new THREE.BoxGeometry(1.3,2.5,.14),trimM,4,1.25,-6.22,false);
+  mk(new THREE.BoxGeometry(.95,1.25,.12),winM,wx,1.9,6.30,false);}
+ mk(new THREE.BoxGeometry(1.3,2.5,.14),M({color:0x3a2a1c,roughness:.9}),4,1.25,-6.22,false);
  const porch=mk(new THREE.BoxGeometry(4.4,.16,2.2),barkM,4,.1,-7.2,false);
  const proof=mk(new THREE.BoxGeometry(4.6,.12,2.5),roofM,4,2.95,-7.2);proof.rotation.x=.18;
  for(const px of[2.1,5.9])mk(new THREE.CylinderGeometry(.09,.11,2.9,8),barkM,px,1.45,-8.1);
