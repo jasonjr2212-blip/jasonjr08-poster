@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTok sign-in complete — Jasonjr08 Poster</title></head>
+<body>
+<h1>TikTok sign-in complete</h1>
+<p id="status">Authorization received. You can close this page and return to Jasonjr08 Poster.</p>
+<script>
+  // Shows only whether a code was returned; never sends it anywhere.
+  var params = new URLSearchParams(window.location.search);
+  if (!params.get('code')) {
+    document.getElementById('status').textContent =
+      'No authorization code was returned. Please try signing in again.';
+  }
+</script>
+<p><a href="index.html">Home</a></p>
+</body></html>
