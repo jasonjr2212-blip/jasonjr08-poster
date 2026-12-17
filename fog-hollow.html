@@ -141,15 +141,19 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(130,130),groundM);ground.rot
  for(let i=0;i<60;i++){const r=mk(new THREE.DodecahedronGeometry(.25+rnd()*.7,0),rockM,(rnd()-.5)*112,.15,(rnd()-.5)*112);r.rotation.set(rnd()*3,rnd()*3,rnd()*3);r.scale.y=.6;}}
 
 // ruined house
-seg(-3,-6,3,-6,3.4);seg(5,-6,11,-6,2.4);seg(-3,6,2,6,2.8);seg(6,6,11,6,3.4);
-seg(-3,-6,-3,-1,3.2);seg(-3,1,-3,6,1.8);seg(11,-6,11,-2,1.4);seg(11,2,11,6,3.2);seg(7,-5.8,7,0,2.6);
+seg(-3,-6,3.3,-6,3.6);seg(4.7,-6,11,-6,3.6);seg(-3,6,11,6,3.6);
+seg(-3,-6,-3,6,3.6);seg(11,-6,11,6,3.6);seg(7,-5.8,7,0,3.6);
+// gable ends filling wall-to-roof triangle
+{const gable=new THREE.Shape();gable.moveTo(-6,0);gable.lineTo(6,0);gable.lineTo(0,3.1);gable.closePath();
+ for(const gx of[-3,11]){const gm=new THREE.Mesh(new THREE.ExtrudeGeometry(gable,{depth:.35,bevelEnabled:false}),brickM);
+  gm.rotation.y=Math.PI/2;gm.position.set(gx,3.6,0);gm.castShadow=gm.receiveShadow=true;scene.add(gm);}}
 mk(new THREE.BoxGeometry(14,0.12,12),barkM,4,0.06,0,false);
 mk(new THREE.BoxGeometry(14.4,0.25,0.3),barkM,4,3.5,-2);mk(new THREE.BoxGeometry(14.4,0.25,0.3),barkM,4,3.5,2.5);
 wall(9.5,-3,1.2,1.2,1.2,barkM);wall(-1.5,4.5,1,1,1,barkM);
 {const roofM=M({color:0x2b2320,roughness:.95}),trimM=M({color:0x8a7a66,roughness:.85}),
  winM=new THREE.MeshBasicMaterial({color:0xffc266}),darkWin=M({color:0x0c1218,roughness:.3,metalness:.4});
- const roofL=mk(new THREE.BoxGeometry(15.4,.16,7.6),roofM,4,5.05,-3.05);roofL.rotation.x=.52;
- const roofR=mk(new THREE.BoxGeometry(15.4,.16,7.6),roofM,4,5.05,3.05);roofR.rotation.x=-.52;
+ const roofL=mk(new THREE.BoxGeometry(15.4,.16,7.4),roofM,4,5.15,-3.0);roofL.rotation.x=.48;
+ const roofR=mk(new THREE.BoxGeometry(15.4,.16,7.4),roofM,4,5.15,3.0);roofR.rotation.x=-.48;
  mk(new THREE.BoxGeometry(15.5,.3,.4),trimM,4,6.72,0);
  mk(new THREE.BoxGeometry(1,2.6,1),brickM,9,6.2,-2);
  for(const wx of[-1,2,8]){mk(new THREE.BoxGeometry(1.15,1.45,.1),trimM,wx,1.9,-6.22,false);
