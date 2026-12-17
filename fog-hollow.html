@@ -285,11 +285,15 @@ window.__mixers=[];window.__playerModel=null;window.__playerActions={};window.__
 try{const loader=new THREE.GLTFLoader();
  // killer: same realistic model style, darkened, scaled up, run animation
  loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{
-  const km=g.scene;km.scale.set(1.22,1.22,1.22);
+  const km=g.scene;km.scale.set(1.38,1.42,1.38);
   km.traverse(o=>{if(o.isMesh){o.castShadow=true;
-   if(o.material){o.material=o.material.clone();o.material.color=new THREE.Color(0x1a1512);o.material.roughness=.9;}}});
+   if(o.material){o.material=o.material.clone();o.material.color=new THREE.Color(0x0d0505);o.material.roughness=.95;if(o.material.emissive)o.material.emissive=new THREE.Color(0x1a0000);}}});
   K.mesh.traverse(c=>{if(c.isMesh&&c.geometry&&c.geometry.type!=='CircleGeometry')c.visible=false;});
   K.mesh.add(km);
+ const kmask=new THREE.Mesh(new THREE.SphereGeometry(.20,16,12),new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.5}));
+ kmask.scale.set(.85,1.15,.6);kmask.position.set(0,2.32,-.20);K.mesh.add(kmask);
+ for(const ex of[-.07,.07]){const ke=new THREE.Mesh(new THREE.SphereGeometry(.028,8,8),new THREE.MeshBasicMaterial({color:0xff1100}));
+  ke.position.set(ex,2.38,-.33);K.mesh.add(ke);}
   const kmix=new THREE.AnimationMixer(km);window.__mixers.push(kmix);
   const kclip=THREE.AnimationClip.findByName(g.animations,'Run');
   if(kclip)kmix.clipAction(kclip).play();
@@ -373,7 +377,7 @@ function canSee(d,dx,dz){
 function hitPlayer(){P.hp--;P.dmg=1;burst(.35,.6,1800);tone(90,.4,'sawtooth',.25,40);
  if(P.hp>0){P.boost=1.8;K.state='recover';K.t=1.4;msg('You are injured – run!');}
  else{P.state='down';K.state='pickup';K.t=1.8;SC.on=false;scEl.style.display='none';msg('You are downed!');}}
-function updateKiller(dt){if(window.__testView){K.mesh.position.set(K.x,0,K.z);K.mesh.rotation.y=K.yaw;return;}
+function updateKiller(dt){if(window.__testView){K.mesh.position.set(K.x,0,K.z);K.mesh.rotation.y=K.yaw+Math.PI;return;}
  const dx=P.x-K.x,dz=P.z-K.z,d=Math.hypot(dx,dz);
  K.sightT-=dt;if(K.sightT<=0){K.sightT=.2;K.sees=canSee(d,dx,dz);}
  for(const p of PL){if(p.dropped&&!p.broken){if(Math.hypot(K.x-p.x,K.z-p.z)<2.2){p.t+=dt;if(p.t>1.5){p.broken=true;p.box.off=true;p.b.visible=false;burst(.3,.5,900);}}else p.t=0;}}
@@ -400,7 +404,7 @@ function updateKiller(dt){if(window.__testView){K.mesh.position.set(K.x,0,K.z);K
    else{P.x=K.x;P.z=K.z;}break;
   case 'hooking':K.t-=dt;if(K.t<=0){K.state='patrol';pickWP();}break;
  }
- collide(K,.45);K.mesh.position.set(K.x,.02,K.z);K.mesh.rotation.y=K.yaw;
+ collide(K,.45);K.mesh.position.set(K.x,.02,K.z);K.mesh.rotation.y=K.yaw+Math.PI;
  {const sw=Math.sin(performance.now()*.006)*.55;if(K.legs){K.legs[0].rotation.x=sw;K.legs[1].rotation.x=-sw;}
   if(K.arms){K.arms[0].rotation.x=-sw*.7;K.arms[1].rotation.x=sw*.45-.25;}}
 }
