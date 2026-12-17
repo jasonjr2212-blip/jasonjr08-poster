@@ -267,7 +267,7 @@ try{const loader=new THREE.GLTFLoader();
   const km=g.scene;km.scale.set(1.22,1.22,1.22);
   km.traverse(o=>{if(o.isMesh){o.castShadow=true;
    if(o.material){o.material=o.material.clone();o.material.color=new THREE.Color(0x1a1512);o.material.roughness=.9;}}});
-  K.mesh.children.slice().forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type!=='CircleGeometry')c.visible=false;});
+  K.mesh.traverse(c=>{if(c.isMesh&&c.geometry&&c.geometry.type!=='CircleGeometry')c.visible=false;});
   K.mesh.add(km);
   const kmix=new THREE.AnimationMixer(km);window.__mixers.push(kmix);
   const kclip=THREE.AnimationClip.findByName(g.animations,'Run');
