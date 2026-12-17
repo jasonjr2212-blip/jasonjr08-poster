@@ -16,7 +16,7 @@ canvas{display:block}
 #cross{left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.7)}
 #prompt{left:0;right:0;top:62%;text-align:center;font-size:18px;text-shadow:0 0 6px #000}
 #toast{left:0;right:0;top:18%;text-align:center;font-size:20px;color:#f0c080;text-shadow:0 0 8px #000;opacity:0;transition:opacity .4s}
-#bl{left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:220px}
+#bl{left:16px;bottom:calc(34px + env(safe-area-inset-bottom,0px));width:220px}
 #health{font-size:18px;letter-spacing:2px;margin-bottom:6px}
 .bar{height:8px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25)}
 .bar i{display:block;height:100%;width:100%;background:#cdb}
@@ -99,7 +99,7 @@ moonMesh.position.set(-50,70,-80);sky.add(moonMesh);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
  window.__flies=new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe8a8,size:.09,transparent:true,opacity:.75}));
  scene.add(window.__flies);}
-for(let i=0;i<26;i++){const sm=new THREE.SpriteMaterial({color:0x9fb4d8,transparent:true,opacity:.055,depthWrite:false});
+for(let i=0;i<26;i++){const sm=new THREE.SpriteMaterial({color:0x9fb4d8,transparent:true,opacity:.028,depthWrite:false});
  const sp=new THREE.Sprite(sm);sp.scale.set(26+rnd()*22,5+rnd()*4,1);sp.position.set((rnd()*2-1)*52,1.1,(rnd()*2-1)*52);scene.add(sp);}
 // ---------- textures ----------
 function tex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
@@ -116,8 +116,8 @@ const M=(o)=>new THREE.MeshStandardMaterial(o);
   t.encoding=THREE.sRGBEncoding;t.anisotropy=8;mat.map=t;mat.bumpMap=t;mat.needsUpdate=true;},undefined,()=>{});};
  window.__photo=photo;}
 const groundM=M({map:groundT,bumpMap:groundT,bumpScale:.6,roughness:.55,metalness:.08}),barkM=M({map:barkT,bumpMap:barkT,bumpScale:.8,roughness:.95}),brickM=M({map:brickT,bumpMap:brickT,bumpScale:.5,roughness:.9}),
- rustM=M({map:rustT,roughness:.7,metalness:.3}),metalM=M({color:0x555a60,roughness:.5,metalness:.7}),leafM=M({color:0x1a2e1e,roughness:1});
-window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg',24,24,groundM);
+ rustM=M({map:rustT,roughness:.7,metalness:.3}),metalM=M({color:0x555a60,roughness:.5,metalness:.7}),leafM=M({color:0x0e1f14,roughness:1,flatShading:true});
+groundM.color=new THREE.Color(0x5a6655);window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg',10,10,groundM);
 window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg',1,2,barkM);
 window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg',3,1,brickM);
 window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg',1,1,rustM);
@@ -135,7 +135,7 @@ function collide(p,r){
  p.x=Math.max(-57.5,Math.min(57.5,p.x));p.z=Math.max(-57.5,Math.min(57.5,p.z));
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(130,130),groundM);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-{const gm=M({color:0x24381f,roughness:1,side:THREE.DoubleSide});
+{const gm=M({color:0x16281a,roughness:1,side:THREE.DoubleSide});
  const grass=new THREE.InstancedMesh(new THREE.ConeGeometry(.05,.55,4),gm,2600);const d=new THREE.Object3D();
  for(let i=0;i<2600;i++){d.position.set((rnd()-.5)*116,.24,(rnd()-.5)*116);d.rotation.set((rnd()-.5)*.5,rnd()*6.28,(rnd()-.5)*.5);const sc=.7+rnd()*1.4;d.scale.set(sc,sc,sc);d.updateMatrix();grass.setMatrixAt(i,d.matrix);}
  scene.add(grass);
@@ -306,7 +306,7 @@ function heart(dt){const d=Math.hypot(P.x-K.x,P.z-K.z),R=34;
  K.pulse=Math.max(0,K.pulse-dt*2.5);}
 
 // survivor first-person arms
-{const skin=M({color:0xa87f63,roughness:.6}),sleeve=M({color:0x3d4a3a,roughness:.9});
+{const skin=M({color:0x8a6248,roughness:.75}),sleeve=M({color:0x2e3a2c,roughness:.95});
  window.__arms=new THREE.Group();
  for(const sx of[-1,1]){const arm=new THREE.Group();arm.position.set(.34*sx,-.34,-.55);arm.rotation.set(.5,0,.25*sx);
   const sl=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.5,10),sleeve);sl.rotation.x=1.15;sl.position.z=.12;arm.add(sl);
@@ -363,7 +363,7 @@ function canSee(d,dx,dz){
 function hitPlayer(){P.hp--;P.dmg=1;burst(.35,.6,1800);tone(90,.4,'sawtooth',.25,40);
  if(P.hp>0){P.boost=1.8;K.state='recover';K.t=1.4;msg('You are injured – run!');}
  else{P.state='down';K.state='pickup';K.t=1.8;SC.on=false;scEl.style.display='none';msg('You are downed!');}}
-function updateKiller(dt){
+function updateKiller(dt){if(window.__testView){K.mesh.position.set(K.x,0,K.z);K.mesh.rotation.y=K.yaw;return;}
  const dx=P.x-K.x,dz=P.z-K.z,d=Math.hypot(dx,dz);
  K.sightT-=dt;if(K.sightT<=0){K.sightT=.2;K.sees=canSee(d,dx,dz);}
  for(const p of PL){if(p.dropped&&!p.broken){if(Math.hypot(K.x-p.x,K.z-p.z)<2.2){p.t+=dt;if(p.t>1.5){p.broken=true;p.box.off=true;p.b.visible=false;burst(.3,.5,900);}}else p.t=0;}}
@@ -430,7 +430,7 @@ function reset(){
  for(const p of PL){p.dropped=false;p.broken=false;p.t=0;p.b.visible=true;p.b.rotation.x=-.95;p.box.off=true;}
  for(const t of GT){t.lm.color.setHex(0xff1100);t.box.off=false;t.door.position.y=1.6;}}
 function startGame(){initAudio();reset();hideScreen();state='play';lock();
- if(location.search.indexOf('view=killer')>=0){P.x=K.x-4;P.z=K.z+4;P.yaw=Math.atan2(-(K.x-P.x),-(K.z-P.z));}}
+ if(location.search.indexOf('view=killer')>=0){window.__testView=true;P.x=K.x-6;P.z=K.z+6;P.yaw=Math.atan2(-(K.x-P.x),-(K.z-P.z));K.yaw=Math.atan2(P.x-K.x,P.z-K.z);}}
 function intro(){show('FOG HOLLOW','<p>The Entity has dropped you in a moonlit wood. A killer stalks the fog.</p>'+
  '<p><b>Repair 5 generators</b>, then escape through an exit gate.</p>'+
  '<p>WASD move · Mouse look · Shift sprint · C / Ctrl crouch<br>Hold E at a generator to repair · Space on skill checks<br>Q drop a nearby pallet (stuns the killer) · F flashlight<br>E open chests (medkit, H heal) / cleanse totems (speed)<br>If hooked, mash Space to struggle.</p>'+
