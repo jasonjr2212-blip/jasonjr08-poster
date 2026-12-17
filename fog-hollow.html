@@ -146,6 +146,23 @@ seg(-3,-6,-3,-1,3.2);seg(-3,1,-3,6,1.8);seg(11,-6,11,-2,1.4);seg(11,2,11,6,3.2);
 mk(new THREE.BoxGeometry(14,0.12,12),barkM,4,0.06,0,false);
 mk(new THREE.BoxGeometry(14.4,0.25,0.3),barkM,4,3.5,-2);mk(new THREE.BoxGeometry(14.4,0.25,0.3),barkM,4,3.5,2.5);
 wall(9.5,-3,1.2,1.2,1.2,barkM);wall(-1.5,4.5,1,1,1,barkM);
+{const roofM=M({color:0x2b2320,roughness:.95}),trimM=M({color:0x8a7a66,roughness:.85}),
+ winM=new THREE.MeshBasicMaterial({color:0xffb84d}),darkWin=M({color:0x0c1218,roughness:.3,metalness:.4});
+ const roofL=mk(new THREE.BoxGeometry(15.4,.16,7.6),roofM,4,5.05,-3.05);roofL.rotation.x=.52;
+ const roofR=mk(new THREE.BoxGeometry(15.4,.16,7.6),roofM,4,5.05,3.05);roofR.rotation.x=-.52;
+ mk(new THREE.BoxGeometry(15.5,.3,.4),trimM,4,6.72,0);
+ mk(new THREE.BoxGeometry(1,2.6,1),brickM,9,6.2,-2);
+ for(const wx of[-1,2,8]){mk(new THREE.BoxGeometry(1.15,1.45,.1),trimM,wx,1.9,-6.22,false);
+  mk(new THREE.BoxGeometry(.95,1.25,.12),wx===2?winM:darkWin,wx,1.9,-6.24,false);
+  mk(new THREE.BoxGeometry(.07,1.25,.14),trimM,wx,1.9,-6.26,false);}
+ for(const wx of[0,8.5]){mk(new THREE.BoxGeometry(1.15,1.45,.1),trimM,wx,1.9,6.22,false);
+  mk(new THREE.BoxGeometry(.95,1.25,.12),wx===0?darkWin:winM,wx,1.9,6.24,false);}
+ mk(new THREE.BoxGeometry(1.3,2.5,.14),trimM,4,1.25,-6.22,false);
+ const porch=mk(new THREE.BoxGeometry(4.4,.16,2.2),barkM,4,.1,-7.2,false);
+ const proof=mk(new THREE.BoxGeometry(4.6,.12,2.5),roofM,4,2.95,-7.2);proof.rotation.x=.18;
+ for(const px of[2.1,5.9])mk(new THREE.CylinderGeometry(.09,.11,2.9,8),barkM,px,1.45,-8.1);
+ const lamp=new THREE.PointLight(0xffa040,1.1,11,2);lamp.position.set(4,2.5,-7.4);scene.add(lamp);
+ const bulb=mk(new THREE.SphereGeometry(.09,10,8),winM,4,2.5,-7.4,false);}
 
 // layout data
 const GENS=[[4,2.5],[-34,-30],[32,-34],[38,22],[-30,26]];
@@ -379,7 +396,7 @@ function updateKiller(dt){if(window.__testView){K.mesh.position.set(K.x,0,K.z);K
    else{P.x=K.x;P.z=K.z;}break;
   case 'hooking':K.t-=dt;if(K.t<=0){K.state='patrol';pickWP();}break;
  }
- K.mesh.position.set(K.x,Math.abs(Math.sin(performance.now()*.006))*.05,K.z);K.mesh.rotation.y=K.yaw;
+ collide(K,.45);K.mesh.position.set(K.x,.02,K.z);K.mesh.rotation.y=K.yaw;
  {const sw=Math.sin(performance.now()*.006)*.55;if(K.legs){K.legs[0].rotation.x=sw;K.legs[1].rotation.x=-sw;}
   if(K.arms){K.arms[0].rotation.x=-sw*.7;K.arms[1].rotation.x=sw*.45-.25;}}
 }
@@ -419,6 +436,7 @@ function reset(){
  for(const p of PL){p.dropped=false;p.broken=false;p.t=0;p.b.visible=true;p.b.rotation.x=-.95;p.box.off=true;}
  for(const t of GT){t.lm.color.setHex(0xff1100);t.box.off=false;t.door.position.y=1.6;}}
 function startGame(){initAudio();reset();hideScreen();state='play';lock();
+ if(location.search.indexOf('view=house')>=0){P.x=4;P.z=-18;P.yaw=Math.PI;}
  if(location.search.indexOf('view=killer')>=0){window.__testView=true;P.x=K.x-6;P.z=K.z+6;P.yaw=Math.atan2(-(K.x-P.x),-(K.z-P.z));K.yaw=Math.atan2(P.x-K.x,P.z-K.z);}}
 function intro(){show('FOG HOLLOW','<p>The Entity has dropped you in a moonlit wood. A killer stalks the fog.</p>'+
  '<p><b>Repair 5 generators</b>, then escape through an exit gate.</p>'+
@@ -487,8 +505,13 @@ function update(dt,T){
 function applyCam(){
  const te=P.state==='down'?.5:P.state==='carried'?.9:P.state==='hooked'?2.1:(P.crouch?1.05:1.65);
  P.eye+=(te-P.eye)*.15;
- const back=3.4,side=.7;
- cam.position.set(P.x+Math.sin(P.yaw)*back+Math.cos(P.yaw)*side,P.eye+.55,P.z+Math.cos(P.yaw)*back-Math.sin(P.yaw)*side);
+ let back=3.4;const side=.7;
+ for(let t=1;t>.15;t-=.1){const cx=P.x+Math.sin(P.yaw)*back*t+Math.cos(P.yaw)*side*t,
+   cz=P.z+Math.cos(P.yaw)*back*t-Math.sin(P.yaw)*side*t;
+  let hit=false;for(const b of boxes){if(b.off)continue;
+   if(cx>b.x0-.25&&cx<b.x1+.25&&cz>b.z0-.25&&cz<b.z1+.25){hit=true;break;}}
+  if(!hit){back*=t;break;}back=3.4*.15;}
+ cam.position.set(P.x+Math.sin(P.yaw)*back+Math.cos(P.yaw)*side*(back/3.4),P.eye+.55,P.z+Math.cos(P.yaw)*back-Math.sin(P.yaw)*side*(back/3.4));
  cam.rotation.set(P.pitch-.08,P.yaw,0);
  if(window.__playerModel){window.__playerModel.position.set(P.x,0,P.z);
   window.__playerModel.rotation.y=P.yaw;
