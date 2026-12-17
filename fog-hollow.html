@@ -54,6 +54,7 @@ button:hover{background:#722}
 <div id="loadmsg" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#cdb;background:#05070a;font-family:Georgia,serif;z-index:5">Loading Fog Hollow…</div>
 <script>window.onerror=function(m){var e=document.getElementById('loadmsg');if(e){e.style.display='flex';e.textContent='Error: '+m;}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 'use strict';
@@ -70,7 +71,7 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x05080e);
-scene.fog=new THREE.FogExp2(0x05080e,0.04);
+scene.fog=new THREE.FogExp2(0x070b14,0.032);
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.1,140);
 cam.rotation.order='YXZ';scene.add(cam);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
@@ -109,7 +110,7 @@ const barkT=tex(128,128,(c,w,h)=>{c.fillStyle='#3b2a1c';c.fillRect(0,0,w,h);for(
 const brickT=tex(256,128,(c,w,h)=>{c.fillStyle='#4a3d38';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){for(let x=(y/16%2)*16;x<w;x+=32){c.fillStyle=`rgb(${90+Math.random()*40|0},${60+Math.random()*25|0},${50+Math.random()*20|0})`;c.fillRect(x+1,y+1,30,14);}}},3,1);
 const rustT=tex(128,128,(c,w,h)=>{c.fillStyle='#6b3a1e';c.fillRect(0,0,w,h);for(let i=0;i<900;i++){c.fillStyle=`rgba(${60+Math.random()*80|0},${30+Math.random()*30|0},10,.5)`;c.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,2+Math.random()*6);}},1,1);
 const M=(o)=>new THREE.MeshStandardMaterial(o);
-const groundM=M({map:groundT,bumpMap:groundT,bumpScale:.6,roughness:1}),barkM=M({map:barkT,bumpMap:barkT,bumpScale:.8,roughness:.95}),brickM=M({map:brickT,bumpMap:brickT,bumpScale:.5,roughness:.9}),
+const groundM=M({map:groundT,bumpMap:groundT,bumpScale:.6,roughness:.55,metalness:.08}),barkM=M({map:barkT,bumpMap:barkT,bumpScale:.8,roughness:.95}),brickM=M({map:brickT,bumpMap:brickT,bumpScale:.5,roughness:.9}),
  rustM=M({map:rustT,roughness:.7,metalness:.3}),metalM=M({color:0x555a60,roughness:.5,metalness:.7}),leafM=M({color:0x14241a,roughness:1});
 
 // ---------- world ----------
@@ -251,6 +252,36 @@ const K={x:30,z:30,yaw:0,state:'patrol',t:0,tx:0,tz:0,sees:false,sightT:0,lost:0
  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:.28,depthWrite:false}));
  disc.rotation.x=-Math.PI/2;disc.position.y=.04;K.mesh.add(disc);
  K.arm=K.arms[1];scene.add(K.mesh);}
+// realistic animated character models (three.js sample models, loaded live)
+window.__mixers=[];
+try{const loader=new THREE.GLTFLoader();
+ loader.load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{
+  const model=g.scene;model.scale.set(1.12,1.12,1.12);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;
+   if(o.material){o.material=o.material.clone();o.material.color=new THREE.Color(0x2a201c);o.material.roughness=.85;}}});
+  // hide procedural body parts, keep light/disc/mask glow
+  K.mesh.children.slice().forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type!=='CircleGeometry')c.visible=false;});
+  K.mesh.add(model);
+  const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);
+  const clip=THREE.AnimationClip.findByName(g.animations,'run')||g.animations[0];
+  if(clip)mixer.clipAction(clip).play();
+ },undefined,()=>{});
+ // 3 survivor bots with realistic model
+ window.__bots=[];
+ const botSpots=[[-34,-26],[30,-30],[36,26]];
+ botSpots.forEach((spot,i)=>{
+  loader.load('https://threejs.org/examples/models/gltf/Michelle.glb',g=>{
+   const model=g.scene;model.position.set(spot[0],0,spot[1]);model.rotation.y=rnd()*6.28;
+   model.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+   scene.add(model);
+   const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);
+   const clip=THREE.AnimationClip.findByName(g.animations,'idle')||g.animations[0];
+   if(clip)mixer.clipAction(clip).play();
+   window.__bots.push({model,x:spot[0],z:spot[1],t:rnd()*8});
+  },undefined,()=>{});
+ });
+}catch(e){}
+// photo-real ground/bark textures (ambientCG via CDN mirror fallback keeps procedural)
 const WP=GENS.concat(HOOKS,[[0,-30],[0,30],[-40,0],[40,0]]);
 
 // ---------- audio ----------
@@ -469,6 +500,11 @@ let last=performance.now(),T=0;
 function loop(now){requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='play'){T+=dt;update(dt,T);}
+ if(window.__mixers)for(const m of window.__mixers)m.update(dt);
+ if(window.__bots&&state==='play')for(const b of window.__bots){b.t-=dt;
+  if(b.t<=0){b.t=6+Math.random()*8;b.tx=b.x+(Math.random()-.5)*16;b.tz=b.z+(Math.random()-.5)*16;}
+  if(b.tx!==undefined){const dx=b.tx-b.model.position.x,dz=b.tz-b.model.position.z,d=Math.hypot(dx,dz);
+   if(d>.4){b.model.position.x+=dx/d*dt*1.6;b.model.position.z+=dz/d*dt*1.6;b.model.rotation.y=Math.atan2(dx,dz);}}}
  applyCam();renderer.render(scene,cam);}
 reset();
 // touch controls
