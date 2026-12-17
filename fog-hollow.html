@@ -266,9 +266,12 @@ try{const loader=new THREE.GLTFLoader();
   const model=g.scene;model.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   scene.add(model);window.__playerModel=model;
   const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);window.__playerMixer=mixer;
-  for(const name of['idle','walk','run']){const clip=THREE.AnimationClip.findByName(g.animations,name);
-   if(clip)window.__playerActions[name]=mixer.clipAction(clip);}
-  if(window.__playerActions.idle){window.__playerActions.idle.play();window.__playerAction='idle';}
+  // Michelle only ships a dance clip; retarget Xbot's idle/walk/run (same Mixamo skeleton)
+  new THREE.GLTFLoader().load('https://threejs.org/examples/models/gltf/Xbot.glb',x=>{
+   for(const name of['idle','walk','run']){const clip=THREE.AnimationClip.findByName(x.animations,name);
+    if(clip)window.__playerActions[name]=mixer.clipAction(clip);}
+   if(window.__playerActions.idle){window.__playerActions.idle.play();window.__playerAction='idle';}
+  },undefined,()=>{});
  },undefined,()=>{});
 }catch(e){}
 // photo-real ground/bark textures (ambientCG via CDN mirror fallback keeps procedural)
