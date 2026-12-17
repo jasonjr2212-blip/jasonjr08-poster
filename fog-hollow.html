@@ -32,6 +32,11 @@ h1{font-size:44px;letter-spacing:6px;margin:0 0 12px;color:#c33;font-weight:norm
 .box p{margin:6px 0;line-height:1.45;font-size:15px}
 button{margin-top:18px;padding:12px 32px;font:inherit;font-size:18px;letter-spacing:3px;background:#511;color:#eee;border:1px solid #a33;cursor:pointer}
 button:hover{background:#722}
+#touch{display:none}
+.tbtn{position:fixed;z-index:5;width:58px;height:58px;border-radius:50%;background:rgba(20,20,20,.55);border:1px solid rgba(255,255,255,.4);color:#eee;font-size:13px;display:flex;align-items:center;justify-content:center;touch-action:none}
+#joy{left:22px;bottom:90px;width:110px;height:110px}
+#joyKnob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.35)}
+#btnE{right:24px;bottom:150px}#btnSp{right:96px;bottom:96px}#btnRun{right:24px;bottom:70px}#btnQ{right:96px;bottom:176px}
 </style>
 </head>
 <body>
@@ -43,6 +48,7 @@ button:hover{background:#722}
  <div id="vig"></div><div id="vig2"></div>
 </div>
 <canvas id="sc" width="160" height="160"></canvas>
+<div id="touch"><div class="tbtn" id="joy"><div id="joyKnob"></div></div><div class="tbtn" id="btnE">E</div><div class="tbtn" id="btnSp">SPACE</div><div class="tbtn" id="btnRun">RUN</div><div class="tbtn" id="btnQ">PALLET</div></div>
 <div id="screen"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -85,6 +91,12 @@ moonMesh.position.set(-50,70,-80);sky.add(moonMesh);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
  sky.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.1,sizeAttenuation:false,fog:false})));}
 
+{const a=[];for(let i=0;i<220;i++)a.push((rnd()*2-1)*56,.4+rnd()*2.6,(rnd()*2-1)*56);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
+ window.__flies=new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe8a8,size:.09,transparent:true,opacity:.75}));
+ scene.add(window.__flies);}
+for(let i=0;i<26;i++){const sm=new THREE.SpriteMaterial({color:0x9fb4d8,transparent:true,opacity:.055,depthWrite:false});
+ const sp=new THREE.Sprite(sm);sp.scale.set(26+rnd()*22,5+rnd()*4,1);sp.position.set((rnd()*2-1)*52,1.1,(rnd()*2-1)*52);scene.add(sp);}
 // ---------- textures ----------
 function tex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
@@ -369,14 +381,34 @@ function applyCam(){
  const te=P.state==='down'?.5:P.state==='carried'?.9:P.state==='hooked'?2.1:(P.crouch?1.05:1.65);
  P.eye+=(te-P.eye)*.15;
  cam.position.set(P.x,P.eye+Math.sin(P.bob)*.035,P.z);cam.rotation.set(P.pitch,P.yaw,0);
- sky.position.set(P.x,0,P.z);moon.position.set(P.x+30,55,P.z+20);moon.target.position.set(P.x,0,P.z);}
+ sky.position.set(P.x,0,P.z);if(window.__flies){window.__flies.rotation.y+=dt*.012;window.__flies.position.y=Math.sin(T*.7)*.25;}moon.position.set(P.x+30,55,P.z+20);moon.target.position.set(P.x,0,P.z);}
 
 let last=performance.now(),T=0;
 function loop(now){requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='play'){T+=dt;update(dt,T);}
  applyCam();renderer.render(scene,cam);}
-reset();intro();requestAnimationFrame(loop);
+reset();
+// touch controls
+if('ontouchstart' in window){$('touch').style.display='block';
+ const joy=$('joy'),knob=$('joyKnob');let jid=null,lid=null,lx=0,ly=0;
+ const setKey=(c,v)=>{keys[c]=v;if(v)press(c);};
+ const bind=(id,code)=>{const e=$(id);e.addEventListener('touchstart',ev=>{ev.preventDefault();setKey(code,true);},{passive:false});
+  e.addEventListener('touchend',ev=>{ev.preventDefault();keys[code]=false;},{passive:false});};
+ bind('btnE','KeyE');bind('btnSp','Space');bind('btnRun','ShiftLeft');bind('btnQ','KeyQ');
+ joy.addEventListener('touchstart',ev=>{jid=ev.changedTouches[0].identifier;},{passive:true});
+ addEventListener('touchmove',ev=>{for(const t of ev.changedTouches){
+   if(t.identifier===jid){const r=joy.getBoundingClientRect(),cx=r.left+55,cy=r.top+55;
+     let dx=(t.clientX-cx)/45,dy=(t.clientY-cy)/45;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+     knob.style.left=(35+dx*32)+'px';knob.style.top=(35+dy*32)+'px';
+     keys.KeyW=dy<-.3;keys.KeyS=dy>.3;keys.KeyA=dx<-.3;keys.KeyD=dx>.3;}
+   else if(state==='play'&&t.clientX>innerWidth*.35){if(lid===t.identifier){P.yaw-=(t.clientX-lx)*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-(t.clientY-ly)*.005));}
+     lid=t.identifier;lx=t.clientX;ly=t.clientY;}}},{passive:true});
+ addEventListener('touchend',ev=>{for(const t of ev.changedTouches){
+   if(t.identifier===jid){jid=null;knob.style.left='35px';knob.style.top='35px';keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=false;}
+   if(t.identifier===lid)lid=null;}});
+}
+intro();requestAnimationFrame(loop);
 })();
 </script>
 </body>
