@@ -262,18 +262,13 @@ const K={x:30,z:30,yaw:0,state:'patrol',t:0,tx:0,tz:0,sees:false,sightT:0,lost:0
 // realistic animated character models (three.js sample models, loaded live)
 window.__mixers=[];window.__playerModel=null;window.__playerActions={};window.__playerAction=null;
 try{const loader=new THREE.GLTFLoader();
- loader.load('https://threejs.org/examples/models/gltf/Michelle.glb',g=>{
+ loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{
   const model=g.scene;model.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   scene.add(model);window.__playerModel=model;
   const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);window.__playerMixer=mixer;
-  // Michelle only ships a dance clip; retarget Xbot's idle/walk/run (same Mixamo skeleton)
-  new THREE.GLTFLoader().load('https://threejs.org/examples/models/gltf/Xbot.glb',x=>{
-   for(const name of['idle','walk','run']){const src=THREE.AnimationClip.findByName(x.animations,name);
-    if(src){const clip=src.clone();
-     clip.tracks=clip.tracks.filter(t=>t.name.indexOf('.position')<0);
-     window.__playerActions[name]=mixer.clipAction(clip);}}
-   if(window.__playerActions.idle){window.__playerActions.idle.play();window.__playerAction='idle';}
-  },undefined,()=>{});
+  for(const name of['idle','walk','run']){const clip=THREE.AnimationClip.findByName(g.animations,name[0].toUpperCase()+name.slice(1));
+   if(clip)window.__playerActions[name]=mixer.clipAction(clip);}
+  if(window.__playerActions.idle){window.__playerActions.idle.play();window.__playerAction='idle';}
  },undefined,()=>{});
 }catch(e){}
 // photo-real ground/bark textures (ambientCG via CDN mirror fallback keeps procedural)
