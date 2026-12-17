@@ -262,6 +262,17 @@ const K={x:30,z:30,yaw:0,state:'patrol',t:0,tx:0,tz:0,sees:false,sightT:0,lost:0
 // realistic animated character models (three.js sample models, loaded live)
 window.__mixers=[];window.__playerModel=null;window.__playerActions={};window.__playerAction=null;
 try{const loader=new THREE.GLTFLoader();
+ // killer: same realistic model style, darkened, scaled up, run animation
+ loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{
+  const km=g.scene;km.scale.set(1.22,1.22,1.22);
+  km.traverse(o=>{if(o.isMesh){o.castShadow=true;
+   if(o.material){o.material=o.material.clone();o.material.color=new THREE.Color(0x1a1512);o.material.roughness=.9;}}});
+  K.mesh.children.slice().forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type!=='CircleGeometry')c.visible=false;});
+  K.mesh.add(km);
+  const kmix=new THREE.AnimationMixer(km);window.__mixers.push(kmix);
+  const kclip=THREE.AnimationClip.findByName(g.animations,'Run');
+  if(kclip)kmix.clipAction(kclip).play();
+ },undefined,()=>{});
  loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{
   const model=g.scene;model.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   scene.add(model);window.__playerModel=model;
