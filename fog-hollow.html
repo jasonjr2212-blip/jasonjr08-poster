@@ -110,8 +110,17 @@ const barkT=tex(128,128,(c,w,h)=>{c.fillStyle='#3b2a1c';c.fillRect(0,0,w,h);for(
 const brickT=tex(256,128,(c,w,h)=>{c.fillStyle='#4a3d38';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){for(let x=(y/16%2)*16;x<w;x+=32){c.fillStyle=`rgb(${90+Math.random()*40|0},${60+Math.random()*25|0},${50+Math.random()*20|0})`;c.fillRect(x+1,y+1,30,14);}}},3,1);
 const rustT=tex(128,128,(c,w,h)=>{c.fillStyle='#6b3a1e';c.fillRect(0,0,w,h);for(let i=0;i<900;i++){c.fillStyle=`rgba(${60+Math.random()*80|0},${30+Math.random()*30|0},10,.5)`;c.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,2+Math.random()*6);}},1,1);
 const M=(o)=>new THREE.MeshStandardMaterial(o);
+// real photo textures (Poly Haven, CC0) loaded live, procedural as fallback
+{const tl=new THREE.TextureLoader();tl.setCrossOrigin('anonymous');
+ const photo=(url,rx,ry,mat)=>{tl.load(url,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
+  t.encoding=THREE.sRGBEncoding;t.anisotropy=8;mat.map=t;mat.bumpMap=t;mat.needsUpdate=true;},undefined,()=>{});};
+ window.__photo=photo;}
 const groundM=M({map:groundT,bumpMap:groundT,bumpScale:.6,roughness:.55,metalness:.08}),barkM=M({map:barkT,bumpMap:barkT,bumpScale:.8,roughness:.95}),brickM=M({map:brickT,bumpMap:brickT,bumpScale:.5,roughness:.9}),
- rustM=M({map:rustT,roughness:.7,metalness:.3}),metalM=M({color:0x555a60,roughness:.5,metalness:.7}),leafM=M({color:0x14241a,roughness:1});
+ rustM=M({map:rustT,roughness:.7,metalness:.3}),metalM=M({color:0x555a60,roughness:.5,metalness:.7}),leafM=M({color:0x1a2e1e,roughness:1});
+window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg',24,24,groundM);
+window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg',1,2,barkM);
+window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg',3,1,brickM);
+window.__photo('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg',1,1,rustM);
 
 // ---------- world ----------
 const boxes=[];
@@ -251,21 +260,10 @@ const K={x:30,z:30,yaw:0,state:'patrol',t:0,tx:0,tz:0,sees:false,sightT:0,lost:0
  const lt=new THREE.PointLight(0xff1111,1.8,16,2);lt.position.y=1.7;K.mesh.add(lt);
  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:.28,depthWrite:false}));
  disc.rotation.x=-Math.PI/2;disc.position.y=.04;K.mesh.add(disc);
- K.arm=K.arms[1];scene.add(K.mesh);}
+ K.arm=K.arms[1];K.mesh.scale.set(1.18,1.18,1.18);scene.add(K.mesh);}
 // realistic animated character models (three.js sample models, loaded live)
 window.__mixers=[];
 try{const loader=new THREE.GLTFLoader();
- loader.load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{
-  const model=g.scene;model.scale.set(1.12,1.12,1.12);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;
-   if(o.material){o.material=o.material.clone();o.material.color=new THREE.Color(0x2a201c);o.material.roughness=.85;}}});
-  // hide procedural body parts, keep light/disc/mask glow
-  K.mesh.children.slice().forEach(c=>{if(c.isMesh&&c.geometry&&c.geometry.type!=='CircleGeometry')c.visible=false;});
-  K.mesh.add(model);
-  const mixer=new THREE.AnimationMixer(model);window.__mixers.push(mixer);
-  const clip=THREE.AnimationClip.findByName(g.animations,'run')||g.animations[0];
-  if(clip)mixer.clipAction(clip).play();
- },undefined,()=>{});
  // 3 survivor bots with realistic model
  window.__bots=[];
  const botSpots=[[-34,-26],[30,-30],[36,26]];
@@ -431,7 +429,8 @@ function reset(){
  for(const g of G){g.p=0;g.done=false;g.light.color.setHex(0xff2200);}
  for(const p of PL){p.dropped=false;p.broken=false;p.t=0;p.b.visible=true;p.b.rotation.x=-.95;p.box.off=true;}
  for(const t of GT){t.lm.color.setHex(0xff1100);t.box.off=false;t.door.position.y=1.6;}}
-function startGame(){initAudio();reset();hideScreen();state='play';lock();}
+function startGame(){initAudio();reset();hideScreen();state='play';lock();
+ if(location.search.indexOf('view=killer')>=0){P.x=K.x-4;P.z=K.z+4;P.yaw=Math.atan2(-(K.x-P.x),-(K.z-P.z));}}
 function intro(){show('FOG HOLLOW','<p>The Entity has dropped you in a moonlit wood. A killer stalks the fog.</p>'+
  '<p><b>Repair 5 generators</b>, then escape through an exit gate.</p>'+
  '<p>WASD move · Mouse look · Shift sprint · C / Ctrl crouch<br>Hold E at a generator to repair · Space on skill checks<br>Q drop a nearby pallet (stuns the killer) · F flashlight<br>E open chests (medkit, H heal) / cleanse totems (speed)<br>If hooked, mash Space to struggle.</p>'+
